@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taply — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–black: #0a0a0a;
+–white: #f5f4f0;
+–cream: #ede9e0;
+–green: #1a8a5a;
+–green-light: #22c47a;
+–green-glow: rgba(34,196,122,0.18);
+–red: #e03a3a;
+–amber: #f0a500;
+–card-bg: #141414;
+–border: rgba(255,255,255,0.07);
+–text-muted: rgba(245,244,240,0.45);
+}
+
+body {
+background: var(–black);
+color: var(–white);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+display: flex; align-items: center; justify-content: space-between;
+padding: 1.2rem 2.5rem;
+border-bottom: 1px solid var(–border);
+position: sticky; top: 0; z-index: 100;
+background: rgba(10,10,10,0.92);
+backdrop-filter: blur(12px);
+}
+.logo { font-family: ‘Syne’, sans-serif; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.03em; }
+.logo span { color: var(–green-light); }
+.nav-tabs { display: flex; gap: 0.4rem; background: #1a1a1a; border-radius: 10px; padding: 4px; }
+.nav-tab {
+padding: 0.45rem 1.1rem; border-radius: 7px; border: none;
+font-family: ‘DM Sans’, sans-serif; font-size: 0.82rem; font-weight: 500;
+cursor: pointer; transition: all 0.2s; color: var(–text-muted); background: transparent;
+}
+.nav-tab.active { background: var(–green); color: white; }
+.badge {
+background: var(–green-light); color: var(–black);
+font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+font-family: ‘Syne’, sans-serif; letter-spacing: 0.05em;
+}
+
+/* ── VIEWS ── */
+.view { display: none; animation: fadeIn 0.35s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+/* ════════════════════════════════
+TERMINAL VIEW
+════════════════════════════════ */
+.terminal-scene {
+display: flex; align-items: center; justify-content: center;
+min-height: calc(100vh - 65px);
+padding: 2rem;
+gap: 4rem;
+}
+.phone-frame {
+width: 320px; flex-shrink: 0;
+background: #111;
+border-radius: 42px;
+padding: 14px;
+box-shadow: 0 0 0 1px #2a2a2a, 0 40px 80px rgba(0,0,0,0.7), 0 0 60px var(–green-glow);
+position: relative;
+}
+.phone-inner {
+background: #0d1a13;
+border-radius: 30px;
+overflow: hidden;
+min-height: 620px;
+display: flex; flex-direction: column;
+}
+.phone-status {
+display: flex; justify-content: space-between; align-items: center;
+padding: 10px 20px 4px;
+font-size: 0.7rem; color: rgba(255,255,255,0.4);
+}
+.phone-notch {
+width: 90px; height: 24px; background: #0d1a13;
+border-radius: 0 0 14px 14px;
+margin: 0 auto -24px;
+position: relative; z-index: 2;
+box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+}
+
+/* Terminal screens */
+.t-screen { display: none; flex-direction: column; flex: 1; padding: 28px 22px 22px; }
+.t-screen.active { display: flex; animation: fadeIn 0.25s ease; }
+
+/* Screen: Enter Amount */
+.t-header { font-family: ‘Syne’, sans-serif; font-size: 0.7rem; font-weight: 600; color: var(–green-light); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.5rem; }
+.device-name { font-size: 0.75rem; color: var(–text-muted); margin-bottom: 2rem; }
+.amount-display {
+text-align: center; margin: 1rem 0 2rem;
+font-family: ‘Syne’, sans-serif; font-size: 3.2rem; font-weight: 800;
+letter-spacing: -0.04em;
+min-height: 72px;
+display: flex; align-items: center; justify-content: center;
+}
+.amount-display .currency { font-size: 1.6rem; margin-right: 4px; opacity: 0.6; }
+.amount-display .cents { font-size: 1.8rem; opacity: 0.7; }
+.numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.num-btn {
+background: #1a2a1f; border: 1px solid rgba(34,196,122,0.12);
+color: var(–white); font-family: ‘Syne’, sans-serif; font-size: 1.2rem; font-weight: 600;
+border-radius: 14px; padding: 16px; cursor: pointer;
+transition: all 0.15s; user-select: none;
+}
+.num-btn:active, .num-btn:hover { background: #1f3526; border-color: var(–green-light); transform: scale(0.97); }
+.num-btn.del { font-size: 0.9rem; color: var(–text-muted); }
+.num-btn.zero { grid-column: span 2; }
+.charge-btn {
+width: 100%; padding: 17px; border-radius: 16px; border: none;
+background: var(–green); color: white;
+font-family: ‘Syne’, sans-serif; font-size: 1rem; font-weight: 700;
+cursor: pointer; transition: all 0.2s; letter-spacing: 0.02em;
+margin-top: 6px;
+}
+.charge-btn:hover { background: var(–green-light); color: var(–black); }
+
+/* Screen: Tap */
+.tap-screen { text-align: center; }
+.tap-amount { font-family: ‘Syne’, sans-serif; font-size: 2.6rem; font-weight: 800; margin: 1.5rem 0 0.3rem; }
+.tap-label { color: var(–text-muted); font-size: 0.85rem; margin-bottom: 2.5rem; }
+.nfc-ring {
+width: 140px; height: 140px; border-radius: 50%;
+border: 2px solid var(–green-light);
+margin: 0 auto 2rem;
+display: flex; align-items: center; justify-content: center;
+position: relative; animation: pulse-ring 2s ease infinite;
+}
+.nfc-ring::before, .nfc-ring::after {
+content: ‘’; position: absolute; border-radius: 50%;
+border: 1.5px solid var(–green-light); opacity: 0;
+animation: ripple 2s ease infinite;
+}
+.nfc-ring::before { width: 170px; height: 170px; animation-delay: 0.4s; }
+.nfc-ring::after  { width: 200px; height: 200px; animation-delay: 0.8s; }
+@keyframes pulse-ring { 0%,100% { box-shadow: 0 0 0 0 var(–green-glow); } 50% { box-shadow: 0 0 0 12px transparent; } }
+@keyframes ripple { 0% { opacity:0.6; transform:scale(0.8); } 100% { opacity:0; transform:scale(1.3); } }
+.nfc-icon { font-size: 2.8rem; }
+.tap-instruction { font-size: 0.9rem; color: var(–text-muted); line-height: 1.5; }
+.tap-instruction strong { color: var(–white); }
+.cancel-btn {
+margin-top: 2rem; background: transparent; border: 1px solid var(–border);
+color: var(–text-muted); padding: 10px 24px; border-radius: 10px;
+cursor: pointer; font-family: ‘DM Sans’, sans-serif; font-size: 0.82rem;
+}
+.cancel-btn:hover { border-color: rgba(255,255,255,0.2); color: var(–white); }
+
+/* Screen: Processing */
+.processing-screen { align-items: center; justify-content: center; gap: 1.5rem; }
+.spinner {
+width: 60px; height: 60px; border-radius: 50%;
+border: 3px solid rgba(34,196,122,0.15);
+border-top-color: var(–green-light);
+animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Screen: Success */
+.success-screen { align-items: center; justify-content: center; text-align: center; gap: 1.2rem; }
+.success-icon {
+width: 80px; height: 80px; border-radius: 50%;
+background: var(–green); display: flex; align-items: center; justify-content: center;
+font-size: 2rem; animation: pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes pop { from { transform: scale(0); opacity:0; } to { transform: scale(1); opacity:1; } }
+.success-amount { font-family: ‘Syne’, sans-serif; font-size: 2.4rem; font-weight: 800; }
+.success-sub { color: var(–text-muted); font-size: 0.85rem; }
+.new-payment-btn {
+margin-top: 1.5rem; width: 100%; padding: 15px; border-radius: 14px; border: none;
+background: #1a2a1f; color: var(–green-light);
+font-family: ‘Syne’, sans-serif; font-size: 0.9rem; font-weight: 700;
+cursor: pointer; transition: all 0.2s;
+}
+.new-payment-btn:hover { background: var(–green); color: white; }
+
+/* Side info */
+.terminal-info { max-width: 380px; }
+.terminal-info h2 { font-family: ‘Syne’, sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.2; margin-bottom: 1rem; }
+.terminal-info h2 em { color: var(–green-light); font-style: normal; }
+.info-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+.chip {
+padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 500;
+background: #1a1a1a; border: 1px solid var(–border); color: var(–text-muted);
+}
+.chip.on { background: var(–green-glow); border-color: var(–green); color: var(–green-light); }
+.flow-steps { display: flex; flex-direction: column; gap: 0.8rem; }
+.flow-step {
+display: flex; align-items: flex-start; gap: 1rem;
+padding: 14px 16px; background: var(–card-bg);
+border: 1px solid var(–border); border-radius: 14px;
+transition: border-color 0.3s;
+}
+.flow-step.highlight { border-color: var(–green); background: #0d1a13; }
+.step-num {
+width: 26px; height: 26px; border-radius: 50%; background: #252525;
+display: flex; align-items: center; justify-content: center;
+font-size: 0.7rem; font-weight: 700; flex-shrink: 0; color: var(–text-muted);
+}
+.flow-step.highlight .step-num { background: var(–green); color: white; }
+.step-text strong { display: block; font-size: 0.85rem; margin-bottom: 2px; }
+.step-text span { font-size: 0.75rem; color: var(–text-muted); }
+
+/* ════════════════════════════════
+DASHBOARD VIEW
+════════════════════════════════ */
+.dashboard { padding: 2rem 2.5rem; max-width: 1200px; margin: 0 auto; }
+.dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+.dash-title { font-family: ‘Syne’, sans-serif; font-size: 1.5rem; font-weight: 800; }
+.dash-title span { color: var(–text-muted); font-weight: 400; font-size: 1rem; font-family: ‘DM Sans’, sans-serif; margin-left: 0.5rem; }
+.dash-date { font-size: 0.8rem; color: var(–text-muted); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card {
+background: var(–card-bg); border: 1px solid var(–border);
+border-radius: 16px; padding: 1.4rem;
+}
+.stat-label { font-size: 0.72rem; color: var(–text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.6rem; }
+.stat-value { font-family: ‘Syne’, sans-serif; font-size: 1.8rem; font-weight: 800; }
+.stat-change { font-size: 0.72rem; margin-top: 0.3rem; }
+.stat-change.up { color: var(–green-light); }
+.stat-change.down { color: var(–red); }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.dash-card {
+background: var(–card-bg); border: 1px solid var(–border);
+border-radius: 16px; padding: 1.4rem;
+}
+.dash-card-title { font-family: ‘Syne’, sans-serif; font-size: 0.85rem; font-weight: 700; margin-bottom: 1.2rem; color: var(–text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* Device cards */
+.device-list { display: flex; flex-direction: column; gap: 0.8rem; }
+.device-card {
+display: flex; align-items: center; gap: 1rem;
+padding: 12px 14px; background: #1a1a1a; border-radius: 12px;
+border: 1px solid var(–border);
+}
+.device-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.device-dot.online { background: var(–green-light); box-shadow: 0 0 6px var(–green-light); }
+.device-dot.offline { background: #555; }
+.device-info { flex: 1; }
+.device-info strong { display: block; font-size: 0.85rem; }
+.device-info span { font-size: 0.72rem; color: var(–text-muted); }
+.device-revenue { text-align: right; }
+.device-revenue strong { display: block; font-family: ‘Syne’, sans-serif; font-size: 0.95rem; font-weight: 700; }
+.device-revenue span { font-size: 0.7rem; color: var(–text-muted); }
+
+/* Mini bar chart */
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin-bottom: 0.5rem; }
+.bar {
+flex: 1; border-radius: 5px 5px 0 0;
+background: linear-gradient(to top, var(–green), var(–green-light));
+opacity: 0.75; transition: opacity 0.2s; cursor: pointer;
+position: relative; min-width: 18px;
+}
+.bar:hover { opacity: 1; }
+.bar-today { opacity: 1; box-shadow: 0 0 10px var(–green-glow); }
+.bar-labels { display: flex; gap: 6px; }
+.bar-label { flex: 1; text-align: center; font-size: 0.6rem; color: var(–text-muted); min-width: 18px; }
+
+/* Transaction list */
+.tx-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.tx-item {
+display: flex; align-items: center; gap: 0.9rem;
+padding: 10px 12px; background: #1a1a1a; border-radius: 10px;
+}
+.tx-icon { font-size: 1.1rem; width: 34px; height: 34px; border-radius: 10px; background: #252525; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tx-info { flex: 1; }
+.tx-info strong { display: block; font-size: 0.82rem; }
+.tx-info span { font-size: 0.7rem; color: var(–text-muted); }
+.tx-amount { font-family: ‘Syne’, sans-serif; font-size: 0.9rem; font-weight: 700; color: var(–green-light); }
+.tx-tag { font-size: 0.62rem; background: #252525; padding: 2px 7px; border-radius: 6px; color: var(–text-muted); margin-top: 2px; display: inline-block; }
+
+/* Role badge row */
+.role-banner {
+display: flex; align-items: center; gap: 1rem;
+background: #0d1a13; border: 1px solid var(–green);
+border-radius: 14px; padding: 14px 18px; margin-bottom: 1.5rem;
+}
+.role-icon { font-size: 1.4rem; }
+.role-text strong { display: block; font-size: 0.85rem; color: var(–green-light); }
+.role-text span { font-size: 0.75rem; color: var(–text-muted); }
+.role-lock { margin-left: auto; font-size: 0.72rem; color: var(–text-muted); display: flex; align-items: center; gap: 5px; }
+
+/* Payout section */
+.payout-card { grid-column: span 2; }
+.payout-row { display: flex; align-items: center; gap: 1rem; padding: 12px 14px; background: #1a1a1a; border-radius: 12px; }
+.payout-status { flex: 1; }
+.payout-status strong { font-size: 0.85rem; display: block; }
+.payout-status span { font-size: 0.72rem; color: var(–text-muted); }
+.payout-amt { font-family: ‘Syne’, sans-serif; font-weight: 800; font-size: 1.1rem; color: var(–green-light); }
+.payout-badge { font-size: 0.65rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+.payout-badge.pending { background: rgba(240,165,0,0.15); color: var(–amber); }
+.payout-badge.done { background: var(–green-glow); color: var(–green-light); }
+
+@media (max-width: 900px) {
+.terminal-scene { flex-direction: column; gap: 2rem; }
+.stats-grid { grid-template-columns: repeat(2,1fr); }
+.dash-grid { grid-template-columns: 1fr; }
+.payout-card { grid-column: span 1; }
+}
+@media (max-width: 560px) {
+nav { padding: 1rem 1.2rem; }
+.stats-grid { grid-template-columns: 1fr 1fr; }
+.dashboard { padding: 1.2rem; }
+.phone-frame { width: 290px; }
+}
+</style>
+
+</head>
+<body>
+
+<nav>
+  <div class="logo">Tap<span>ly</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('terminal')">📱 Terminal</button>
+    <button class="nav-tab" onclick="showView('dashboard')">📊 Dashboard</button>
+  </div>
+  <div class="badge">DEMO</div>
+</nav>
+
+<!-- ══════════════ TERMINAL VIEW ══════════════ -->
+
+<div class="view active" id="view-terminal">
+  <div class="terminal-scene">
+
+```
+<!-- Phone mockup -->
+<div class="phone-frame">
+  <div class="phone-notch"></div>
+  <div class="phone-inner">
+    <div class="phone-status">
+      <span>9:41</span>
+      <span>⚡ 87%</span>
+    </div>
+
+    <!-- SCREEN 1: Enter Amount -->
+    <div class="t-screen active" id="screen-amount">
+      <div class="t-header">Taply Terminal</div>
+      <div class="device-name">📍 Kraam Noord · Jan de Vries</div>
+      <div class="amount-display" id="amount-display">
+        <span class="currency">€</span>
+        <span id="amount-val">0,00</span>
+      </div>
+      <div class="numpad">
+        <button class="num-btn" onclick="numPress('1')">1</button>
+        <button class="num-btn" onclick="numPress('2')">2</button>
+        <button class="num-btn" onclick="numPress('3')">3</button>
+        <button class="num-btn" onclick="numPress('4')">4</button>
+        <button class="num-btn" onclick="numPress('5')">5</button>
+        <button class="num-btn" onclick="numPress('6')">6</button>
+        <button class="num-btn" onclick="numPress('7')">7</button>
+        <button class="num-btn" onclick="numPress('8')">8</button>
+        <button class="num-btn" onclick="numPress('9')">9</button>
+        <button class="num-btn del" onclick="numPress('del')">⌫</button>
+        <button class="num-btn zero" onclick="numPress('0')">0</button>
+        <button class="num-btn" onclick="numPress(',')">·</button>
+      </div>
+      <button class="charge-btn" onclick="goToTap()">Betaling starten →</button>
+    </div>
+
+    <!-- SCREEN 2: Tap card -->
+    <div class="t-screen" id="screen-tap">
+      <div class="t-header">Taply Terminal</div>
+      <div class="tap-screen">
+        <div class="tap-amount" id="tap-amount-display">€0,00</div>
+        <div class="tap-label">Vraag klant om te betalen</div>
+        <div class="nfc-ring"><div class="nfc-icon">📲</div></div>
+        <div class="tap-instruction"><strong>Tik kaart of telefoon</strong><br>tegen de achterkant van dit toestel</div>
+        <button class="cancel-btn" onclick="goToAmount()">Annuleren</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: Processing -->
+    <div class="t-screen processing-screen" id="screen-processing">
+      <div class="spinner"></div>
+      <div style="text-align:center">
+        <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;">Verwerken...</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Via Stripe betaalnetwerk</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: Success -->
+    <div class="t-screen success-screen" id="screen-success">
+      <div class="success-icon">✓</div>
+      <div class="success-amount" id="success-amount">€0,00</div>
+      <div class="success-sub">Betaling geslaagd</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);text-align:center;line-height:1.6;padding:0 1rem;">
+        📍 Kraam Noord<br>
+        <span id="success-time"></span>
+      </div>
+      <button class="new-payment-btn" onclick="goToAmount()">+ Nieuwe betaling</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Info panel -->
+<div class="terminal-info">
+  <h2>De telefoon<br><em>ís</em> de terminal.</h2>
+  <div class="info-chips">
+    <span class="chip on">✓ Geen hardware</span>
+    <span class="chip on">✓ NFC ingebouwd</span>
+    <span class="chip">Stripe SDK</span>
+    <span class="chip">PCI compliant</span>
+  </div>
+  <div class="flow-steps" id="flow-steps">
+    <div class="flow-step highlight" id="step-1">
+      <div class="step-num">1</div>
+      <div class="step-text">
+        <strong>Bedrag invoeren</strong>
+        <span>Medewerker voert het bedrag in via numpad</span>
+      </div>
+    </div>
+    <div class="flow-step" id="step-2">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>Klant tikt kaart</strong>
+        <span>NFC chip in telefoon leest de betaalkaart</span>
+      </div>
+    </div>
+    <div class="flow-step" id="step-3">
+      <div class="step-num">3</div>
+      <div class="step-text">
+        <strong>Stripe verwerkt</strong>
+        <span>Tokenisatie & autorisatie via betaalnetwerk</span>
+      </div>
+    </div>
+    <div class="flow-step" id="step-4">
+      <div class="step-num">4</div>
+      <div class="step-text">
+        <strong>Betaald ✓</strong>
+        <span>Geld staat binnen 1–2 werkdagen op rekening</span>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════ DASHBOARD VIEW ══════════════ -->
+
+<div class="view" id="view-dashboard">
+  <div class="dashboard">
+
+```
+<div class="role-banner">
+  <div class="role-icon">🔐</div>
+  <div class="role-text">
+    <strong>Eigenaar Dashboard</strong>
+    <span>Alleen beschikbaar op laptop of tablet — niet zichtbaar op betaaltelefoons</span>
+  </div>
+  <div class="role-lock">🔒 Beveiligd</div>
+</div>
+
+<div class="dash-header">
+  <div>
+    <div class="dash-title">Goedemorgen, Jan <span>· Markt De Pijp</span></div>
+    <div class="dash-date">Woensdag 11 maart 2026 · Live data</div>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Vandaag</div>
+    <div class="stat-value">€847</div>
+    <div class="stat-change up">↑ +12% vs gisteren</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Deze week</div>
+    <div class="stat-value">€3.240</div>
+    <div class="stat-change up">↑ +8% vs vorige week</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Transacties vandaag</div>
+    <div class="stat-value">34</div>
+    <div class="stat-change up">↑ 4 meer dan gisteren</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Gem. bedrag</div>
+    <div class="stat-value">€24,90</div>
+    <div class="stat-change down">↓ -€1,20 vs gisteren</div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <!-- Devices -->
+  <div class="dash-card">
+    <div class="dash-card-title">📱 Apparaten (3 actief)</div>
+    <div class="device-list">
+      <div class="device-card">
+        <div class="device-dot online"></div>
+        <div class="device-info">
+          <strong>Kraam Noord</strong>
+          <span>Samsung Galaxy A54 · Jan de Vries</span>
+        </div>
+        <div class="device-revenue">
+          <strong>€412</strong>
+          <span>18 tx</span>
+        </div>
+      </div>
+      <div class="device-card">
+        <div class="device-dot online"></div>
+        <div class="device-info">
+          <strong>Kraam Zuid</strong>
+          <span>iPhone 14 · Sophie Bakker</span>
+        </div>
+        <div class="device-revenue">
+          <strong>€298</strong>
+          <span>12 tx</span>
+        </div>
+      </div>
+      <div class="device-card">
+        <div class="device-dot online"></div>
+        <div class="device-info">
+          <strong>Bezorging</strong>
+          <span>Pixel 7 · Mike Visser</span>
+        </div>
+        <div class="device-revenue">
+          <strong>€137</strong>
+          <span>4 tx</span>
+        </div>
+      </div>
+      <div class="device-card">
+        <div class="device-dot offline"></div>
+        <div class="device-info">
+          <strong>Reserve toestel</strong>
+          <span>Samsung A34 · Offline</span>
+        </div>
+        <div class="device-revenue">
+          <strong style="color:var(--text-muted)">€0</strong>
+          <span>—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="dash-card">
+    <div class="dash-card-title">📈 Omzet afgelopen 7 dagen</div>
+    <div class="bar-chart">
+      <div class="bar" style="height:45%"></div>
+      <div class="bar" style="height:62%"></div>
+      <div class="bar" style="height:38%"></div>
+      <div class="bar" style="height:75%"></div>
+      <div class="bar" style="height:55%"></div>
+      <div class="bar" style="height:88%"></div>
+      <div class="bar bar-today" style="height:65%"></div>
+    </div>
+    <div class="bar-labels">
+      <span class="bar-label">Ma</span>
+      <span class="bar-label">Di</span>
+      <span class="bar-label">Wo</span>
+      <span class="bar-label">Do</span>
+      <span class="bar-label">Vr</span>
+      <span class="bar-label">Za</span>
+      <span class="bar-label" style="color:var(--green-light)">Zo</span>
+    </div>
+  </div>
+
+  <!-- Transactions -->
+  <div class="dash-card">
+    <div class="dash-card-title">💳 Recente transacties</div>
+    <div class="tx-list">
+      <div class="tx-item">
+        <div class="tx-icon">🥦</div>
+        <div class="tx-info">
+          <strong>Mastercard ••4821</strong>
+          <span>14:32 · <span class="tx-tag">Kraam Noord</span></span>
+        </div>
+        <div class="tx-amount">€18,50</div>
+      </div>
+      <div class="tx-item">
+        <div class="tx-icon">📱</div>
+        <div class="tx-info">
+          <strong>Apple Pay</strong>
+          <span>14:28 · <span class="tx-tag">Kraam Zuid</span></span>
+        </div>
+        <div class="tx-amount">€42,00</div>
+      </div>
+      <div class="tx-item">
+        <div class="tx-icon">💳</div>
+        <div class="tx-info">
+          <strong>Visa ••9034</strong>
+          <span>14:15 · <span class="tx-tag">Bezorging</span></span>
+        </div>
+        <div class="tx-amount">€31,75</div>
+      </div>
+      <div class="tx-item">
+        <div class="tx-icon">🥕</div>
+        <div class="tx-info">
+          <strong>Google Pay</strong>
+          <span>14:02 · <span class="tx-tag">Kraam Noord</span></span>
+        </div>
+        <div class="tx-amount">€9,80</div>
+      </div>
+      <div class="tx-item">
+        <div class="tx-icon">💳</div>
+        <div class="tx-info">
+          <strong>Maestro ••1177</strong>
+          <span>13:54 · <span class="tx-tag">Kraam Zuid</span></span>
+        </div>
+        <div class="tx-amount">€55,00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payouts -->
+  <div class="dash-card payout-card">
+    <div class="dash-card-title">🏦 Uitbetalingen</div>
+    <div style="display:flex;flex-direction:column;gap:0.6rem;">
+      <div class="payout-row">
+        <div class="payout-status">
+          <strong>Uitbetaling in behandeling</strong>
+          <span>Verwacht op donderdag 13 mrt</span>
+        </div>
+        <div class="payout-amt">€1.840</div>
+        <span class="payout-badge pending">In behandeling</span>
+      </div>
+      <div class="payout-row">
+        <div class="payout-status">
+          <strong>Uitbetaling afgerond</strong>
+          <span>Ontvangen op maandag 9 mrt</span>
+        </div>
+        <div class="payout-amt">€2.210</div>
+        <span class="payout-badge done">Ontvangen</span>
+      </div>
+      <div class="payout-row">
+        <div class="payout-status">
+          <strong>Uitbetaling afgerond</strong>
+          <span>Ontvangen op vrijdag 6 mrt</span>
+        </div>
+        <div class="payout-amt">€1.590</div>
+        <span class="payout-badge done">Ontvangen</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+  // ── View switcher ──
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ── Numpad logic ──
+  let amountCents = 0;
+  function numPress(key) {
+    if (key === 'del') { amountCents = Math.floor(amountCents / 10); }
+    else if (key === ',') { /* ignore, cents auto */ }
+    else {
+      if (amountCents > 99999) return;
+      amountCents = amountCents * 10 + parseInt(key);
+    }
+    updateAmountDisplay();
+  }
+  function updateAmountDisplay() {
+    const euros = Math.floor(amountCents / 100);
+    const cents = amountCents % 100;
+    document.getElementById('amount-val').textContent =
+      euros.toLocaleString('nl-NL') + ',' + String(cents).padStart(2,'0');
+  }
+  function formatAmount() {
+    const euros = Math.floor(amountCents / 100);
+    const cents = amountCents % 100;
+    return '€' + euros.toLocaleString('nl-NL') + ',' + String(cents).padStart(2,'0');
+  }
+
+  // ── Flow steps ──
+  function setStep(n) {
+    for(let i=1;i<=4;i++) {
+      const el = document.getElementById('step-'+i);
+      el.classList.toggle('highlight', i===n);
+    }
+  }
+
+  function goToTap() {
+    if (amountCents === 0) { alert('Voer eerst een bedrag in.'); return; }
+    document.getElementById('tap-amount-display').textContent = formatAmount();
+    showScreen('tap'); setStep(2);
+    // Auto-simulate tap after 3s for demo
+    setTimeout(goToProcessing, 3000);
+  }
+  function goToProcessing() {
+    showScreen('processing'); setStep(3);
+    setTimeout(goToSuccess, 2000);
+  }
+  function goToSuccess() {
+    document.getElementById('success-amount').textContent = formatAmount();
+    const now = new Date();
+    document.getElementById('success-time').textContent =
+      now.toLocaleTimeString('nl-NL', {hour:'2-digit',minute:'2-digit'}) + ' · ' +
+      now.toLocaleDateString('nl-NL', {day:'numeric',month:'long'});
+    showScreen('success'); setStep(4);
+    // Add to live dashboard counter
+    addLiveTransaction();
+  }
+  function goToAmount() {
+    amountCents = 0; updateAmountDisplay();
+    showScreen('amount'); setStep(1);
+  }
+  function showScreen(name) {
+    document.querySelectorAll('.t-screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-'+name).classList.add('active');
+  }
+
+  // ── Live dashboard update ──
+  let todayTotal = 847;
+  let todayTx = 34;
+  function addLiveTransaction() {
+    const amt = amountCents / 100;
+    todayTotal += amt;
+    todayTx++;
+    const statCards = document.querySelectorAll('.stat-value');
+    statCards[0].textContent = '€' + todayTotal.toLocaleString('nl-NL', {minimumFractionDigits:0, maximumFractionDigits:0});
+    statCards[2].textContent = todayTx;
+    // Flash stat card
+    statCards[0].parentElement.style.borderColor = 'var(--green)';
+    setTimeout(() => statCards[0].parentElement.style.borderColor = '', 1200);
+  }
+</script>
+
+</body>
+</html>
